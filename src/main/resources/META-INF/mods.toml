@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+credits="Original mod by thedarkcolour. Herobrine knows all. Thanks to Erasmus_Crowley for the original 1.7 mod. Fixes by Yaemiko."
+authors="TheDarkColour"
+description='''${mod_description}'''
+[[dependencies.exdeorum]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.exdeorum]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

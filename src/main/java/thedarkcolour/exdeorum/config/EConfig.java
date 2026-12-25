@@ -1,0 +1,212 @@
+package thedarkcolour.exdeorum.config;
+
+import java.util.List;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
+import net.minecraftforge.common.ForgeConfigSpec.Builder;
+import net.minecraftforge.common.ForgeConfigSpec.ConfigValue;
+import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
+import net.minecraftforge.common.ForgeConfigSpec.IntValue;
+import org.apache.commons.lang3.text.WordUtils;
+import org.apache.commons.lang3.tuple.Pair;
+
+public class EConfig {
+    public static final ForgeConfigSpec CLIENT_SPEC;
+    public static final ForgeConfigSpec COMMON_SPEC;
+    public static final ForgeConfigSpec SERVER_SPEC;
+    public static final EConfig.Client CLIENT;
+    public static final EConfig.Common COMMON;
+    public static final EConfig.Server SERVER;
+
+    private static ConfigValue<String> preferredOreConfig(Builder builder, String name, String defaultId) {
+        return builder.comment(
+                "The ID of the item to use for Ex Deorum recipes that craft into "
+                    + WordUtils.capitalize(name.replace('_', ' '))
+                    + ". Leave as air for default preference, which chooses alphabetically by mod name."
+            )
+            .define(List.of("preferred_" + name), defaultId, o -> o != null && o.getClass() == String.class && ResourceLocation.m_135830_((String)o));
+    }
+
+    static {
+        Pair<EConfig.Client, ForgeConfigSpec> specPair = new Builder().configure(EConfig.Client::new);
+        CLIENT = (EConfig.Client)specPair.getLeft();
+        CLIENT_SPEC = (ForgeConfigSpec)specPair.getRight();
+        Pair<EConfig.Common, ForgeConfigSpec> specPairCommon = new Builder().configure(EConfig.Common::new);
+        COMMON = (EConfig.Common)specPairCommon.getLeft();
+        COMMON_SPEC = (ForgeConfigSpec)specPair.getRight();
+        Pair<EConfig.Server, ForgeConfigSpec> specPairServer = new Builder().configure(EConfig.Server::new);
+        SERVER = (EConfig.Server)specPairServer.getLeft();
+        SERVER_SPEC = (ForgeConfigSpec)specPair.getRight();
+    }
+
+    public static class Client {
+        public final BooleanValue useFastInfestedLeaves;
+        public final BooleanValue rainbowCompostDuringJune;
+
+        public Client(Builder builder) {
+            builder.comment("Client configuration for Ex Deorum").push("client");
+            this.useFastInfestedLeaves = builder.comment(
+                    "Whether to use a simplified renderer for infested leaves (reduces FPS lag with lots of infested trees)"
+                )
+                .define("use_fast_infested_leaves", false);
+            this.rainbowCompostDuringJune = builder.comment("Whether compost in barrels appears as rainbow colored during the month of June")
+                .define("rainbow_compost_during_june", true);
+            builder.pop();
+        }
+    }
+
+    public static class Common {
+        public final ConfigValue<String> preferredAluminumOre;
+        public final ConfigValue<String> preferredCobaltOre;
+        public final ConfigValue<String> preferredSilverOre;
+        public final ConfigValue<String> preferredLeadOre;
+        public final ConfigValue<String> preferredPlatinumOre;
+        public final ConfigValue<String> preferredNickelOre;
+        public final ConfigValue<String> preferredUraniumOre;
+        public final ConfigValue<String> preferredOsmiumOre;
+        public final ConfigValue<String> preferredTinOre;
+        public final ConfigValue<String> preferredZincOre;
+        public final ConfigValue<String> preferredIridiumOre;
+        public final ConfigValue<String> preferredThoriumOre;
+        public final ConfigValue<String> preferredMagnesiumOre;
+        public final ConfigValue<String> preferredLithiumOre;
+        public final ConfigValue<String> preferredBoronOre;
+        public final BooleanValue setVoidWorldAsDefault;
+        public final BooleanValue voidNetherGeneration;
+        public final BooleanValue voidEndGeneration;
+
+        public Common(Builder builder) {
+            builder.comment("Common configuration for Ex Deorum").push("common");
+            builder.comment(
+                    "For recipes automatically added by Ex Deorum for other mods, some mods may add two of the same item (ex. Tin Ore). When Ex Deorum adds a recipe for those kinds of items, you may choose which item of the two (or more) is chosen as the crafting result."
+                )
+                .push("preferred_tag_items");
+            String airId = "minecraft:air";
+            this.preferredAluminumOre = EConfig.preferredOreConfig(builder, "aluminum_ore", airId);
+            this.preferredCobaltOre = EConfig.preferredOreConfig(builder, "cobalt_ore", "tconstruct:cobalt_ore");
+            this.preferredSilverOre = EConfig.preferredOreConfig(builder, "silver_ore", airId);
+            this.preferredLeadOre = EConfig.preferredOreConfig(builder, "lead_ore", airId);
+            this.preferredPlatinumOre = EConfig.preferredOreConfig(builder, "platinum_ore", airId);
+            this.preferredNickelOre = EConfig.preferredOreConfig(builder, "nickel_ore", airId);
+            this.preferredUraniumOre = EConfig.preferredOreConfig(builder, "uranium_ore", airId);
+            this.preferredOsmiumOre = EConfig.preferredOreConfig(builder, "osmium_ore", airId);
+            this.preferredTinOre = EConfig.preferredOreConfig(builder, "tin_ore", airId);
+            this.preferredZincOre = EConfig.preferredOreConfig(builder, "zinc_ore", airId);
+            this.preferredIridiumOre = EConfig.preferredOreConfig(builder, "iridium_ore", airId);
+            this.preferredThoriumOre = EConfig.preferredOreConfig(builder, "thorium_ore", airId);
+            this.preferredMagnesiumOre = EConfig.preferredOreConfig(builder, "magnesium_ore", airId);
+            this.preferredLithiumOre = EConfig.preferredOreConfig(builder, "lithium_ore", airId);
+            this.preferredBoronOre = EConfig.preferredOreConfig(builder, "boron_ore", airId);
+            builder.pop();
+            this.setVoidWorldAsDefault = builder.comment(
+                    "Whether the Void World type is set as the default world preset in world creation screen and server.properties."
+                )
+                .define("set_void_world_as_default", false);
+            this.voidNetherGeneration = builder.comment(
+                    "If the Void World type is selected, whether the Nether world generation is overridden to a void world. Changes take effect after reopening the world."
+                )
+                .define("void_nether_generation", false);
+            this.voidEndGeneration = builder.comment(
+                    "If the Void World type is selected, whether the End world generation is overridden to a void world. Changes take effect after reopening the world."
+                )
+                .define("void_end_generation", false);
+            builder.pop();
+        }
+    }
+
+    public static class Server {
+        public final BooleanValue startingTorch;
+        public final BooleanValue startingWateringCan;
+        public final BooleanValue simultaneousSieveUsage;
+        public final IntValue simultaneousSieveUsageRange;
+        public final BooleanValue automatedSieves;
+        public final BooleanValue nerfAutomatedSieves;
+        public final BooleanValue simultaneousCompressedSieveUsage;
+        public final DoubleValue barrelProgressStep;
+        public final BooleanValue witchWaterDirtGenerator;
+        public final BooleanValue witchWaterNetherrackGenerator;
+        public final ConfigValue<String> defaultSpawnTreeFeature;
+        public final BooleanValue useBiomeAppropriateTree;
+        public final BooleanValue limitMossSieveDrops;
+        public final BooleanValue allowWaterBottleTransfer;
+        public final BooleanValue allowWitchWaterEntityConversion;
+        public final IntValue mechanicalSieveEnergyStorage;
+        public final IntValue mechanicalSieveEnergyConsumption;
+        public final IntValue mechanicalHammerEnergyStorage;
+        public final IntValue mechanicalHammerEnergyConsumption;
+        public final IntValue sieveIntervalTicks;
+        public final BooleanValue barrelsCollectRainWater;
+        public final BooleanValue cruciblesCollectRainWater;
+
+        public Server(Builder builder) {
+            builder.comment("Server configuration for Ex Deorum").push("server");
+            this.startingTorch = builder.comment("Whether players in a void world start out with a torch or not.").define("starting_torch", true);
+            this.startingWateringCan = builder.comment("Whether players in a void world start out with a full wooden watering can.")
+                .define("starting_watering_can", true);
+            this.simultaneousSieveUsage = builder.comment("Whether players can use multiple sieves in a 3x3 or larger area at once.")
+                .define("simultaneous_sieve_usage", true);
+            this.simultaneousSieveUsageRange = builder.comment(
+                    "The range from which simultaneous sieve usage can reach. 1 means a maximum of 3x3 sieves at once, 2 means a maximum of 5x5, 3 means maximum of 7x7 simultaneous sieves, and so on."
+                )
+                .defineInRange("simultaneous_sieve_range", 2, 0, 6);
+            this.automatedSieves = builder.comment(
+                    "Whether machines/fake players can interact with the Sieve. Keep in mind, the intended automation method is to use the Mechanical Sieve."
+                )
+                .define("automated_sieves", false);
+            this.nerfAutomatedSieves = builder.comment(
+                    "Whether machines/fake players that interact with the Sieve can sieve in a 3x3 or larger. This option does nothing if automated_sieves is set to false."
+                )
+                .define("nerf_automated_sieves", true);
+            this.simultaneousCompressedSieveUsage = builder.comment("Whether players can use multiple compressed sieves in a 3x3 or larger area at once.")
+                .define("simultaneous_compressed_sieve_usage", true);
+            this.barrelProgressStep = builder.comment("The progress to increment by each tick for barrel composting.")
+                .defineInRange("barrel_progress_step", 0.004, 0.0, 1.0);
+            this.witchWaterDirtGenerator = builder.comment(
+                    "Whether Witch Water forms dirt when water flows into it, allowing for a dirt version of a cobblestone generator."
+                )
+                .define("witch_water_dirt_generator", false);
+            this.witchWaterNetherrackGenerator = builder.comment(
+                    "Whether Witch Water forms netherrack when lava flows into it, allowing for a netherrack version of a cobblestone generator."
+                )
+                .define("witch_water_netherrack_generator", true);
+            this.defaultSpawnTreeFeature = builder.comment(
+                    "The ID of the default tree feature to use when generating a spawn island (or when useBiomeAppropriateTree is true and the biome has no tree set). By default, minecraft:oak_tree_bees_005 is used."
+                )
+                .define("default_spawn_tree_feature", "minecraft:oak_tree_bees_005");
+            this.useBiomeAppropriateTree = builder.comment(
+                    "Whether the Spawn Tree in the void world changes based on the biome it's in. If false, Oak Tree is always used."
+                )
+                .define("use_biome_appropriate_tree", false);
+            this.limitMossSieveDrops = builder.comment(
+                    "Whether to restrict Moss Block sieve drops to 1-2 items when sieving. May be useful when lots of mods add saplings and the sieve drops become spammy."
+                )
+                .define("limit_moss_sieve_drops", true);
+            this.allowWaterBottleTransfer = builder.comment("Whether glass bottles can be used to transfer water between water crucibles and barrels.")
+                .define("allow_water_bottle_transfer", true);
+            this.allowWitchWaterEntityConversion = builder.comment(
+                    "Whether the entity conversion mechanic of Witch Water is enabled. If enabled, when an entity steps into Witch Water, the following conversions may happen: Villager -> Zombie Villager, Cleric Villager -> Witch, Skeleton -> Wither Skeleton, Creeper -> Charged Creeper, Spider -> Cave Spider, Pig & Piglin -> Zombified Piglin, Squid -> Ghast, Mooshroom -> Brown Mooshroom, Axolotl -> Blue Axolotl, Rabbit -> Killer Rabbit, Pufferfish -> Guardian, Horse -> Skeleton/Zombie Horse"
+                )
+                .define("allow_witch_water_entity_conversion", true);
+            this.mechanicalSieveEnergyStorage = builder.comment("The maximum amount of FE the mechanical sieve can have in its energy storage.")
+                .defineInRange("mechanical_sieve_energy_storage", 40000, 0, Integer.MAX_VALUE);
+            this.mechanicalSieveEnergyConsumption = builder.comment("The amount of FE/t a tick consumed by the mechanical sieve when sifting a block.")
+                .defineInRange("mechanical_sieve_energy_consumption", 40, 0, Integer.MAX_VALUE);
+            this.mechanicalHammerEnergyStorage = builder.comment("The maximum amount of FE the mechanical hammer can have in its energy storage.")
+                .defineInRange("mechanical_hammer_energy_storage", 40000, 0, Integer.MAX_VALUE);
+            this.mechanicalHammerEnergyConsumption = builder.comment("The amount of FE/t a tick consumed by the mechanical hammer when crushing a block.")
+                .defineInRange("mechanical_hammer_energy_consumption", 20, 0, Integer.MAX_VALUE);
+            this.sieveIntervalTicks = builder.comment(
+                    "The minimum number of ticks a player must wait between two sifting operations. Only affects sifting by hand. 0 means no limit."
+                )
+                .defineInRange("sieve_interval", 1, 0, Integer.MAX_VALUE);
+            this.barrelsCollectRainWater = builder.comment("Whether barrels fill up with rain water while it is raining and the barrel is exposed to the sky.")
+                .define("barrels_collect_rain_water", true);
+            this.cruciblesCollectRainWater = builder.comment(
+                    "Whether wooden crucibles fill up with rain water while it is raining and the barrel is exposed to the sky."
+                )
+                .define("crucibles_collect_rain_water", true);
+            builder.pop();
+        }
+    }
+}
